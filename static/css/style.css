@@ -1,0 +1,15 @@
+body { font-family: "Microsoft JhengHei", sans-serif; max-width: 800px;
+       margin: 40px auto; padding: 0 20px; background: #f5f6f8; color: #222; }
+h1 { color: #1a3a5c; }
+input { padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
+button { padding: 8px 20px; font-size: 16px; background: #1a3a5c; color: #fff;
+         border: none; border-radius: 6px; cursor: pointer; }
+button:hover { background: #26507e; }
+.cards { display: flex; gap: 12px; }
+.card { flex: 1; background: #eef3f8; border-radius: 8px;
+        padding: 12px; text-align: center; }
+.card span { display: block; font-size: 24px; font-weight: bold; color: #1a3a5c; }
+.good { background:#e2f2e4; }
+#result { background: #fff; border-radius: 10px; padding: 20px;
+          margin-top: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+#result:empty { display: none; }
