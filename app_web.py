@@ -4,7 +4,7 @@ from sqlalchemy import create_engine
 from explain import build_features, fact_pack, explain
 
 app = Flask(__name__)
-engine = create_engine("sqlite:///twstock.db")
+engine = create_engine("sqlite:///twstock_demo.db")
 dfm, best_cols, rev_cols = build_features(engine)
 
 @app.route("/")
