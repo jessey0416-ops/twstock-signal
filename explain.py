@@ -10,6 +10,7 @@ import requests
 from sqlalchemy import create_engine
 from lightgbm import LGBMClassifier
 import lightgbm as lgb
+import os
 def make_lgbm():
     return LGBMClassifier(n_estimators=300, max_depth=4, learning_rate=0.05,
                           subsample=0.8, subsample_freq=1,
@@ -133,8 +134,9 @@ def fact_pack(dfm, best_cols, rev_cols, stock_no):
     return pack
 
 def explain(pack):
-    cfg = configparser.ConfigParser()
-    cfg.read("config.ini")
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        cfg = configparser.ConfigParser(); cfg.read("config.ini")
     key = cfg["Gemini"]["API_KEY"]
     prompt = ("你是台股分析解說員。只能根據以下事實包解說，"
               "不可編造事實包沒有的數字，不可給買賣建議。"
@@ -151,7 +153,7 @@ def explain(pack):
     return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
 if __name__ == "__main__":
     stock_no = sys.argv[1] if len(sys.argv) > 1 else "2330"
-    engine = create_engine("sqlite:///twstock.db")
+    engine = create_engine("sqlite:///twstock_demo.db")
     dfm, best_cols, rev_cols = build_features(engine)
     pack = fact_pack(dfm, best_cols, rev_cols, stock_no)
     print(pack)
