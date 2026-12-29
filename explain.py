@@ -137,7 +137,7 @@ def explain(pack):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         cfg = configparser.ConfigParser(); cfg.read("config.ini")
-    key = cfg["Gemini"]["API_KEY"]
+        key = cfg["Gemini"]["API_KEY"]
     prompt = ("你是台股分析解說員。只能根據以下事實包解說，"
               "不可編造事實包沒有的數字，不可給買賣建議。"
               "不可補充事實包沒有的公司名稱"
