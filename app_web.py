@@ -78,33 +78,56 @@ def api_kline():
     if key in _cache: return jsonify(_cache[key])
     import datetime as _dt
     h = {"User-Agent": "Mozilla/5.0"}
+    def safe_get(url, params):
+        try:
+            return _rq.get(url, params=params, headers=h, timeout=15)
+        except Exception:
+            return None
     rows = []
     today = _dt.date.today()
     for back in range(3, -1, -1):
         y, m = today.year, today.month - back
         while m <= 0: y, m = y - 1, m + 12
-        r = _rq.get("https://www.twse.com.tw/exchangeReport/STOCK_DAY",
-            params={"response": "json", "date": f"{y}{m:02d}01", "stockNo": no},
-            headers=h, timeout=10)
+        r = safe_get("https://www.twse.com.tw/exchangeReport/STOCK_DAY",
+            {"response": "json", "date": f"{y}{m:02d}01", "stockNo": no})
+        if r is None: continue
         for x in r.json().get("data", []):
             rows.append([x[0], x[3], x[4], x[5], x[6], x[1]])
     if not rows:
         for back in range(3, -1, -1):
             y, m = today.year, today.month - back
             while m <= 0: y, m = y - 1, m + 12
-            r = _rq.get("https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock",
-                params={"code": no, "date": f"{y}/{m:02d}/01", "response": "json"},
-                headers=h, timeout=10)
+            r = safe_get("https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock",
+                {"code": no, "date": f"{y}/{m:02d}/01", "response": "json"})
+            if r is None: continue
             for x in r.json()["tables"][0].get("data", []):
                 rows.append([x[0], x[3], x[4], x[5], x[6], x[1]])
+    if not rows:
+        for suf in (".TW", ".TWO"):
+            r = safe_get(f"https://query1.finance.yahoo.com/v8/finance/chart/{no}{suf}",
+                         {"range": "6mo", "interval": "1d"})
+            if r is None: continue
+            try:
+                res = r.json()["chart"]["result"][0]
+                q = res["indicators"]["quote"][0]
+                import datetime as _dd
+                for i, ts in enumerate(res["timestamp"]):
+                    if q["close"][i] is None: continue
+                    rows.append([_dd.datetime.fromtimestamp(ts).strftime("%Y/%m/%d"),
+                                 q["open"][i], q["high"][i], q["low"][i],
+                                 q["close"][i], q["volume"][i] or 0])
+                if rows: break
+            except Exception:
+                continue
     def num(s):
         s = str(s).replace(",", "").strip()
         return float(s) if s not in ("--", "-", "") else None
     out = [{"date": x[0], "open": num(x[1]), "high": num(x[2]),
                      "low": num(x[3]), "close": num(x[4]), "volume": num(x[5])}
                     for x in rows if num(x[4]) is not None]
-    _cache[key] = out
+    if out: _cache[key] = out
     return jsonify(out)
+
 
    
 if __name__ == "__main__":
