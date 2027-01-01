@@ -2,6 +2,10 @@ document.getElementById("btn").onclick = async () => {
   const no = document.getElementById("no").value;
   const r = await fetch("/api/stock?no=" + no);
   const d = await r.json();
+  if(d.error){
+  document.getElementById("result").innerHTML=`<p>${d.error}，請確認股號或股名</p>`;
+  return;
+}
   const cls = v => v > 0.5 ? "card good" : "card";
   const card=(label,sub,pct)=>`<div class="card">${label}<span>${pct??"-"}%</span><div class="bar"><i style="width:${pct??0}%"></i></div></div>`;
 document.getElementById("result").innerHTML =
