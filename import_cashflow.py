@@ -2,7 +2,7 @@ import sqlite3
 import numpy as np
 import pandas as pd
 
-df = pd.read_csv("cashflow_cache_v2.csv", dtype={"stock_no": str})
+df = pd.read_csv("cashflow_cache_otc.csv", dtype={"stock_no": str})
 df = df[df["ok"] == 1].copy()
 
 cols = ["pretax", "cfo", "capex", "cfi", "cff", "depr"]
@@ -28,7 +28,7 @@ df["available_date"] = df.apply(avail, axis=1)
 out = df[["stock_no", "typek", "year", "season", "available_date"]
          + [f"{c}_ttm" for c in cols]]
 con = sqlite3.connect("twstock.db")
-out.to_sql("cashflow", con, if_exists="replace", index=False)
+out.to_sql("cashflow_otc", con, if_exists="replace", index=False)
 con.close()
 print(out.shape, out["available_date"].min(), out["available_date"].max())
-print(out[out["stock_no"] == "2330"].to_string(index=False))
+# print(out[out["stock_no"] == "2330"].to_string(index=False))

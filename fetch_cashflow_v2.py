@@ -6,7 +6,7 @@ import requests
 URL = "https://mopsov.twse.com.tw/mops/web/t164sb05"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 QUARTERS = [(115, 3), (115, 2), (115, 1), (114, 4), (114, 3), (114, 2), (114, 1)]            # 先一季驗證覆蓋率，之後改這裡回補歷史
-CACHE = "cashflow_cache_v2.csv"  # 新檔，不沿用錯位的舊 cache
+CACHE = "cashflow_cache_otc.csv"  # 新檔，不沿用錯位的舊 cache
 INTERVAL = 3.5                   # 每個請求間隔秒數（1.2 秒會被 MOPS 封鎖）
 ROWS = {"pretax_ytd": "本期稅前淨利（淨損）",
         "cfo_ytd": "營業活動之淨現金流入（流出）",
@@ -25,12 +25,12 @@ class Blocked(Exception):
 
 
 def universe():
-    sii = SESSION.get("https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
-                      timeout=30).json()
+    # sii = SESSION.get("https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
+    #                   timeout=30).json()
     otc = SESSION.get("https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O",
                       timeout=30).json()
-    out = [("sii", str(r["公司代號"]).strip()) for r in sii]
-    out += [("otc", str(r["SecuritiesCompanyCode"]).strip()) for r in otc]
+    # out = [("sii", str(r["公司代號"]).strip()) for r in sii]
+    out = [("otc", str(r["SecuritiesCompanyCode"]).strip()) for r in otc]
     out = [(t, c) for t, c in out if len(c) == 4 and c.isdigit()]
     print("universe", len(out),
           "sii", sum(t == "sii" for t, _ in out),
