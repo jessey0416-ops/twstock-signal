@@ -138,18 +138,29 @@ def explain(pack):
     if not key:
         cfg = configparser.ConfigParser(); cfg.read("config.ini")
         key = cfg["Gemini"]["API_KEY"]
-    prompt = ("你是台股分析解說員。只能根據以下事實包解說，"
-              "不可編造事實包沒有的數字，不可給買賣建議。"
-              "不可補充事實包沒有的公司名稱"
-              "用繁體中文，150字內。\n事實包：" +
-              json.dumps(pack, ensure_ascii=False))
+    prompt = f"""你是台股分析解說員。根據以下模型指標寫一段總結解說，150字以內。
+    指標百分位（0-100，越高越強，這是給你判讀用的，不要在文中重述數字）：
+    - 贏全市場（40日趨勢強度）：{pack['new_win_score_pct']}
+    - 20日漲10%傾向：{pack['new_20d_score_pct']}
+    - 40日漲20%傾向：{pack['new_40d_score_pct']}
+    - 60日漲20%傾向：{pack['new_60d_score_pct']}
+    大盤當日漲跌點數：{pack.get('market_change','未知')}
+    資料日期：{str(pack.get('date',''))[:10]}
+
+    寫作規則：
+    1. 不要重述上面已顯示的分數與百分位數字，不要反覆提股號與股名，開頭不要打招呼。
+    2. 用定性語言判讀：趨勢偏強/中性/偏弱、短中長期訊號是否一致、哪個期間最突出。
+    3. 結合大盤當日漲跌判讀：逆勢強/順勢強/逆勢弱，點出相對大盤的位置。
+    4. 訊號一致時點出一致性；分歧時點出分歧代表什麼（例如短線熱、中長線未跟上）。
+    5. 最後一句給整體定位與風險提醒（例如強勢但短線過熱、或弱勢待轉強確認）。
+    6. 不給買進賣出建議，不編造指標以外的資訊（不要提營收、法人、新聞）。"""
     resp = requests.post(
         "https://generativelanguage.googleapis.com/v1beta/models/"
         "gemini-flash-lite-latest:generateContent",
         headers={"x-goog-api-key": key},
-        json={"contents": [{"parts": [{"text": prompt}]}]},
+        json={"contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"maxOutputTokens": 1024}},
         timeout=60)
-    print(resp.status_code, resp.text[:300])
     return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
 if __name__ == "__main__":
     stock_no = sys.argv[1] if len(sys.argv) > 1 else "2330"

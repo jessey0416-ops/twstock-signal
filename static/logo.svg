@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>TWStockSignal</title>
+<path d="M48 196 A96 96 0 1 1 208 196" fill="none" stroke="#2154ca" stroke-width="30" stroke-linecap="round"/>
+<path d="M208 196 A96 96 0 0 0 186 72" fill="none" stroke="#d05739" stroke-width="30" stroke-linecap="round"/>
+<line x1="128" y1="140" x2="176" y2="92" stroke="#111111" stroke-width="18" stroke-linecap="round"/>
+<circle cx="128" cy="140" r="20" fill="#111111"/>
+</svg>
